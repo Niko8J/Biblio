@@ -218,7 +218,7 @@ dialog::backdrop{background:rgba(10,14,25,.55);backdrop-filter:blur(2px)}
 .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.bl b{color:var(--blank)}
 .formula{margin-top:14px;font-size:.85rem;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin:22px 0 10px;flex-wrap:wrap}
-#rTabs{position:sticky;top:0;z-index:10;padding:8px 0;background:var(--bg)}
+#rBar{position:sticky;top:0;z-index:10;padding:8px 0;background:var(--bg)}#rBar .tabs{margin:0 0 8px}#rBar .tabs:last-child{margin:0}
 .tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:.84rem;font-weight:700}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tab.dis{background:var(--surface2);color:var(--muted);opacity:.55;border-color:var(--line);cursor:default}#rTabs{flex-wrap:wrap}
 .rev{padding:16px 16px 14px;margin-bottom:12px;position:relative;overflow:hidden}
@@ -605,13 +605,19 @@ html,body,button,input,label,.prow,.card{touch-action:manipulation}
     </div>
     <p class="formula" id="rFormula"></p>
   </section>
+  <div id="rBar">
   <div class="tabs" id="rTabs">
+    <button class="tab on" data-f="all">Todas</button>
+    <button class="tab" data-f="exam">De examen</button>
+    <button class="tab" data-f="sup">Supuestos</button>
+    <button class="tab" data-f="edt">EDT</button>
+  </div>
+  <div class="tabs" id="rTabs2">
     <button class="tab on" data-f="all">Todas</button>
     <button class="tab" data-f="ok">Acertadas</button>
     <button class="tab" data-f="bad">Falladas</button>
     <button class="tab" data-f="blank">En blanco</button>
-    <button class="tab" data-f="exam">De examen</button>
-    <button class="tab" data-f="sup">Supuestos</button>
+  </div>
   </div>
   <div id="rList"></div>
 </main>
@@ -763,6 +769,8 @@ const exPool=()=>{const o=[];EXAMS.forEach(e=>{if(exSel.has(e.id))e.items.forEac
 const FIX={
  "ji88uq":{q:"¿En qué afecta el límite de 15.000 euros por proveedor a las bibliotecas?"},
  "eu82cr":{o:{"Todas las respuestas anteriores son correctas.":"Todas las demás respuestas son correctas."}},
+ "1ntr64q":{o:{"La BS 5750, de 1979":"La BS 5750","La BS 7799, de 1995, británica":"La BS 7799"}},
+ "16cvqwd":{q:"¿De qué informa públicamente la carta de servicios a los usuarios?",o:{"Los servicios, los compromisos de calidad y los derechos y obligaciones de los usuarios":"De los servicios, los compromisos de calidad y los derechos y obligaciones de los usuarios","Los resultados económicos y el presupuesto anual de la organización y de la biblioteca y de la biblioteca pública":"De los resultados económicos y el presupuesto anual de la organización y de la biblioteca y de la biblioteca pública","Los datos estadísticos de préstamo y de usuarios de la biblioteca del año anterior":"De los datos estadísticos de préstamo y de usuarios de la biblioteca del año anterior","Los planes estratégicos y los organigramas de la administración y de sus unidades":"De los planes estratégicos y los organigramas de la administración y de sus unidades"}},
  "1y6gqoi":{q:"¿En qué se diferencia la carta de servicios de las simples guías?",o:{"De que incluye sistemas de medición del rendimiento":"En que incluye sistemas de medición del rendimiento","De que es más extensa y se publica en soporte impreso":"En que es más extensa y se publica en soporte impreso","De que solo se dirige al personal y a las unidades internas":"En que solo se dirige al personal y a las unidades internas","De que no incluye compromisos ni derechos de los usuarios":"En que no incluye compromisos ni derechos de los usuarios"}},
  "7mug9":{q:"Según la Ley 10/2007, ¿quién es la persona natural o jurídica que realiza servicios comerciales y que sirve de enlace entre editores y libreros, para situar y reponer libros en su punto de venta y facilitar su difusión?"},
  "1rvq0oy":{q:"La Ley 10/2007 dedica a la promoción de los autores y la industria del libro:"},
@@ -809,7 +817,7 @@ function makeExItem(x,p){const q=B.qs[x.i]; p=Array.isArray(p)?p:x.o.map((_,j)=>
 let mode=LS.get("mode","tests");
 let quiz=null;           // test en curso
 let cards=null;          // sesión de tarjetas
-let revFilter="all"; const OFFIDX=new Set(), BOOKEX=new Set(); EXAMS.forEach(e=>{const bk=(e.tab||(e.tag==="libro"||e.th?"etd":"of"))!=="of"&&e.tab!=="sup"; if(bk){BOOKEX.add(e.id);return} e.items.concat(e.extra).forEach(x=>OFFIDX.add(x.i))}); const isOff=x=>x.xe!==undefined?!BOOKEX.has(x.xe):OFFIDX.has(x.i); const SUPEX=new Set(), SUPIDX=new Set(), EXIDX=new Set(); EXAMS.forEach(e=>{if(e.tab==="sup"){SUPEX.add(e.id);e.items.concat(e.extra).forEach(x=>SUPIDX.add(x.i))}else if(!BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>EXIDX.add(x.i))}); const isSup=x=>x.xe!==undefined?SUPEX.has(x.xe):SUPIDX.has(x.i), isEx=x=>x.xe!==undefined?(!BOOKEX.has(x.xe)&&!SUPEX.has(x.xe)):EXIDX.has(x.i); /* "De examen" = solo exámenes oficiales y supuestos, no tests de libros */
+let revFilter="all", revSt="all"; const OFFIDX=new Set(), BOOKEX=new Set(); EXAMS.forEach(e=>{const bk=(e.tab||(e.tag==="libro"||e.th?"etd":"of"))!=="of"&&e.tab!=="sup"; if(bk){BOOKEX.add(e.id);return} e.items.concat(e.extra).forEach(x=>OFFIDX.add(x.i))}); const isOff=x=>x.xe!==undefined?!BOOKEX.has(x.xe):OFFIDX.has(x.i); const SUPEX=new Set(), SUPIDX=new Set(), EXIDX=new Set(), BKIDX=new Set(); EXAMS.forEach(e=>{if(BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>BKIDX.add(x.i))}); const isEdt=x=>x.xe!==undefined?BOOKEX.has(x.xe):BKIDX.has(x.i); EXAMS.forEach(e=>{if(e.tab==="sup"){SUPEX.add(e.id);e.items.concat(e.extra).forEach(x=>SUPIDX.add(x.i))}else if(!BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>EXIDX.add(x.i))}); const isSup=x=>x.xe!==undefined?SUPEX.has(x.xe):SUPIDX.has(x.i), isEx=x=>x.xe!==undefined?(!BOOKEX.has(x.xe)&&!SUPEX.has(x.xe)):EXIDX.has(x.i); /* "De examen" = solo exámenes oficiales y supuestos, no tests de libros */
 const OFFYR=new Map(); EXAMS.forEach(e=>{const tb=e.tab||(e.tag==="libro"||e.th?"etd":"of"), y=e.tag||(e.id.match(/\d{4}/)||[])[0]; const k=(tb==="etd"||tb==="edt26")?"L|"+(tb==="edt26"?"2026":"2023"):"E|"+e.name.split(" ")[0]+"|"+y; e.items.concat(e.extra).forEach(x=>{const l=OFFYR.get(x.i)||[]; if(!l.includes(k))l.push(k); OFFYR.set(x.i,l)})}); const exTh={"Legislación":"--c-leg","Biblioteconomía":"--c-bib","Bibliografía y documentación":"--c-bd","Tecnologías de la información":"--c-tic","Historia del libro y las bibliotecas":"--c-his","Repaso completo":"--c-rep"}, TH_ORD=Object.keys(exTh), exCol=e=>e.th?(exTh[e.th]||"--c-bd"):exVar(e.tag||e.id), exVar=t=>/2026/.test(t)?"--y26":/2025/.test(t)?"--y25":/2024/.test(t)?"--y24":/2023/.test(t)?"--y23":/2022/.test(t)?"--y22":/2021/.test(t)?"--y21":/2019/.test(t)?"--y19":/2018/.test(t)?"--y18":/2016/.test(t)?"--y16":"--yb"; // color por año del examen (--yb: tests de libros)
 const offTag=x=>{if(x.xe!==undefined)return ""; const l=OFFYR.get(x.i); if(!(l&&l.length))return ""; /* solo el examen más reciente en el que aparece (oficial antes que libro) */ const ord={Facultativo:3,Ayudante:2,Auxiliar:1}; const E=l.filter(k=>k.startsWith("E|")).map(k=>{const a=k.split("|");return {cg:a[1],y:+a[2]}}).sort((p,q)=>q.y-p.y||ord[q.cg]-ord[p.cg]); if(E.length)return ` · <b style="color:var(--xo)">${E[0].cg} ${E[0].y}</b>`; const bs=l.filter(k=>k.startsWith("L|")).map(k=>+k.slice(2)).sort((p,q)=>q-p); return bs.length?` · <b style="color:var(--yb)">EDT ${bs[0]}</b>`:""};
 /* ---------- Pódcasts ---------- */
@@ -1558,7 +1566,7 @@ function finish(){
   showResult(s);
 }
 function showResult(s){
-  show("result"); revFilter="all"; $$("#rTabs .tab").forEach(t=>t.classList.toggle("on",t.dataset.f==="all"));
+  show("result"); revFilter="all"; revSt="all"; $$("#rBar .tab").forEach(t=>t.classList.toggle("on",t.dataset.f==="all"));
   $("#rInfo").textContent=`${s.total} preguntas · ${quiz.ex?nTemas()+" "+(nTemas()===1?"examen":"exámenes"):temaTxt(temaList(quiz.items.map(x=>x.t)),nTemas())} · ⏱ ${fmtT(quiz.el||0)}`;
   $("#rOk").textContent=s.h; $("#rBad").textContent=s.w; $("#rBlank").textContent=s.b;
   $("#rNota").textContent=fmt(s.nota);
@@ -1572,10 +1580,13 @@ function showResult(s){
 function renderReview(){
   const host=$("#rList"); const items=quiz.items.map((x,i)=>({x,i}));
   const st=x=>x.a===null?"blank":x.a===x.c?"ok":"bad";
-  const fl={all:()=>true,ok:x=>st(x)==="ok",bad:x=>st(x)==="bad",blank:x=>st(x)==="blank",exam:isEx,sup:isSup};
-  const LB={all:"Todas",ok:"Acertadas",bad:"Falladas",blank:"En blanco",exam:"De examen",sup:"Supuestos"};
-  $$("#rTabs .tab").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fl[k](x)).length;b.textContent=`${LB[k]} (${n})`;b.classList.toggle("dis",n===0)});
-  const f=items.filter(({x})=>fl[revFilter](x));
+  const fs={all:()=>true,exam:isEx,sup:isSup,edt:isEdt};
+  const fl={all:()=>true,ok:x=>st(x)==="ok",bad:x=>st(x)==="bad",blank:x=>st(x)==="blank"};
+  const LB={all:"Todas",ok:"Acertadas",bad:"Falladas",blank:"En blanco",exam:"De examen",sup:"Supuestos",edt:"EDT"};
+  $$("#rTabs .tab").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fs[k](x)).length;b.textContent=`${LB[k]} (${n})`;b.classList.toggle("dis",n===0&&k!==revFilter)});
+  const bySrc=items.filter(({x})=>fs[revFilter](x));
+  $$("#rTabs2 .tab").forEach(b=>{const k=b.dataset.f,n=bySrc.filter(({x})=>fl[k](x)).length;b.textContent=`${LB[k]} (${n})`;b.classList.toggle("dis",n===0&&k!==revSt)});
+  const f=bySrc.filter(({x})=>fl[revSt](x));
   if(!f.length){host.innerHTML=`<p class="empty">No hay preguntas en esta categoría.</p>`;return}
   const lab={ok:"Acertada",bad:"Fallada",blank:"En blanco"}, col={ok:"var(--ok)",bad:"var(--bad)",blank:"var(--blank)"};
   host.innerHTML=f.map(({x,i})=>{const s=st(x);
@@ -1584,7 +1595,8 @@ function renderReview(){
     <div class="expl"><b>Explicación.</b> ${esc(x.e)}</div></article>`}).join("");
 }
 $("#rList").addEventListener("click",e=>{const b=e.target.closest(".star");if(!b)return;const on=toggleFav(b.dataset.h);setStar(b,on);refresh()});
-$("#rTabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b||b.classList.contains("dis")||b.dataset.f===revFilter)return;revFilter=b.dataset.f;$$("#rTabs .tab").forEach(t=>t.classList.toggle("on",t===b));renderReview();{const t=$("#rTabs"),y=$("#rList").getBoundingClientRect().top+window.scrollY-t.offsetHeight-4;if(window.scrollY>y)window.scrollTo({top:y,behavior:"smooth"})}});
+const rClick=(sel,set)=>$(sel).addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b||b.classList.contains("dis")||b.classList.contains("on"))return;set(b.dataset.f);$$(sel+" .tab").forEach(t=>t.classList.toggle("on",t===b));renderReview();{const t=$("#rBar"),y=$("#rList").getBoundingClientRect().top+window.scrollY-t.offsetHeight-4;if(window.scrollY>y)window.scrollTo({top:y,behavior:"smooth"})}});
+rClick("#rTabs",v=>revFilter=v);rClick("#rTabs2",v=>revSt=v);
 $("#btnNew").onclick=goHome;
 $("#btnRetry").onclick=()=>{
   const ex=!!quiz.ex, exid=quiz.exid, inst=quiz.instant;
