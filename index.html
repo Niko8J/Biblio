@@ -218,7 +218,7 @@ dialog::backdrop{background:rgba(10,14,25,.55);backdrop-filter:blur(2px)}
 .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)} .stat.bl b{color:var(--blank)}
 .formula{margin-top:14px;font-size:.85rem;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin:22px 0 10px;flex-wrap:wrap}
-#rBar{position:sticky;top:0;z-index:10;padding:8px 0;background:var(--bg)}#rBar .tabs{margin:0 0 8px}#rBar .tabs:last-child{margin:0}
+#rBar{position:sticky;top:0;z-index:10;padding:8px 0;background:var(--bg)}#rBar .tabs{margin:0 0 8px;display:grid;gap:6px;flex-wrap:nowrap}#rTabs{grid-template-columns:repeat(4,1fr)}#rTabs2{grid-template-columns:repeat(4,1fr)}#rBar .tab{padding:7px 2px;text-align:center;white-space:nowrap;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.78rem;line-height:1.15}#rBar .tab b{font-size:.95rem}#rBar .tabs:last-child{margin:0}
 .tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:.84rem;font-weight:700}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tab.dis{background:var(--surface2);color:var(--muted);opacity:.55;border-color:var(--line);cursor:default}#rTabs{flex-wrap:wrap}
 .rev{padding:16px 16px 14px;margin-bottom:12px;position:relative;overflow:hidden}
@@ -253,7 +253,7 @@ body.guest .star,body.guest #favSec,body.guest #resumeBox,body.guest #histSec{di
 .star{border:0;background:transparent;font-size:1.6rem;line-height:1;padding:4px 8px;color:var(--muted);cursor:pointer}
 .star.on{color:var(--gold)}
 .qcard .star,.fcard .star{position:absolute;right:10px;top:8px;z-index:2}
-.rev .tag .star{margin-left:auto;font-size:1.35rem;padding:0 4px}
+.rev{position:relative}.rev .tag{padding-right:40px}.rev .tag .star{position:absolute;right:12px;top:10px;margin:0;font-size:1.35rem;padding:0 4px}.rev .tag .ps{display:none}@media(max-width:600px){.rev .tag .pl{display:none}.rev .tag .ps{display:inline}}
 .favbox{display:flex;align-items:center;gap:12px;padding:7px 12px}
 .favbox .t{flex:1;min-width:0}
 .favbox .btn{padding:7px 14px;font-size:.9rem}
@@ -608,7 +608,7 @@ html,body,button,input,label,.prow,.card{touch-action:manipulation}
   <div id="rBar">
   <div class="tabs" id="rTabs">
     <button class="tab on" data-f="all">Todas</button>
-    <button class="tab" data-f="exam">De examen</button>
+    <button class="tab" data-f="exam">Exámenes</button>
     <button class="tab" data-f="sup">Supuestos</button>
     <button class="tab" data-f="edt">EDT</button>
   </div>
@@ -1582,15 +1582,15 @@ function renderReview(){
   const st=x=>x.a===null?"blank":x.a===x.c?"ok":"bad";
   const fs={all:()=>true,exam:isEx,sup:isSup,edt:isEdt};
   const fl={all:()=>true,ok:x=>st(x)==="ok",bad:x=>st(x)==="bad",blank:x=>st(x)==="blank"};
-  const LB={all:"Todas",ok:"Acertadas",bad:"Falladas",blank:"En blanco",exam:"De examen",sup:"Supuestos",edt:"EDT"};
-  $$("#rTabs .tab").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fs[k](x)).length;b.textContent=`${LB[k]} (${n})`;b.classList.toggle("dis",n===0&&k!==revFilter)});
+  const LB={all:"Todas",ok:"Acertadas",bad:"Falladas",blank:"En blanco",exam:"Exámenes",sup:"Supuestos",edt:"EDT"};
+  $$("#rTabs .tab").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fs[k](x)).length;b.innerHTML=`${LB[k]}<b>${n}</b>`;b.classList.toggle("dis",n===0&&k!==revFilter)});
   const bySrc=items.filter(({x})=>fs[revFilter](x));
-  $$("#rTabs2 .tab").forEach(b=>{const k=b.dataset.f,n=bySrc.filter(({x})=>fl[k](x)).length;b.textContent=`${LB[k]} (${n})`;b.classList.toggle("dis",n===0&&k!==revSt)});
+  $$("#rTabs2 .tab").forEach(b=>{const k=b.dataset.f,n=bySrc.filter(({x})=>fl[k](x)).length;b.innerHTML=`${LB[k]}<b>${n}</b>`;b.classList.toggle("dis",n===0&&k!==revSt)});
   const f=bySrc.filter(({x})=>fl[revSt](x));
   if(!f.length){host.innerHTML=`<p class="empty">No hay preguntas en esta categoría.</p>`;return}
   const lab={ok:"Acertada",bad:"Fallada",blank:"En blanco"}, col={ok:"var(--ok)",bad:"var(--bad)",blank:"var(--blank)"};
   host.innerHTML=f.map(({x,i})=>{const s=st(x);
-    return `<article class="card rev" style="--st:${col[s]}"><div class="tag">${lab[s]} <span>· Pregunta ${i+1} · ${x.t>100?"Extra":"Tema "+x.t}${offTag(x)}</span><button class="star ${curFavs().has(hOf(x))?"on":""}" data-h="${hOf(x)}" aria-label="Favorita">${starTxt(curFavs().has(hOf(x)))}</button></div>
+    return `<article class="card rev" style="--st:${col[s]}"><div class="tag">${lab[s]} <span>· <span class="pl">Pregunta</span><span class="ps">Preg.</span> ${i+1} · ${x.t>100?"Extra":"Tema "+x.t}${offTag(x)}</span><button class="star ${curFavs().has(hOf(x))?"on":""}" data-h="${hOf(x)}" aria-label="Favorita">${starTxt(curFavs().has(hOf(x)))}</button></div>
     <p class="qtext">${esc(x.q)}</p><div class="opts">${x.o.map((t,k)=>`<div class="opt ${k===x.c?"ok":k===x.a?"bad":""}"><span class="l">${L[k]}</span><span class="x">${esc(t)}${k===x.a&&k!==x.c?" <small>(tu respuesta)</small>":""}</span></div>`).join("")}</div>
     <div class="expl"><b>Explicación.</b> ${esc(x.e)}</div></article>`}).join("");
 }
