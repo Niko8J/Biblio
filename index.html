@@ -763,6 +763,27 @@ const exPool=()=>{const o=[];EXAMS.forEach(e=>{if(exSel.has(e.id))e.items.forEac
 const FIX={
  "ji88uq":{q:"¿En qué afecta el límite de 15.000 euros por proveedor a las bibliotecas?"},
  "eu82cr":{o:{"Todas las respuestas anteriores son correctas.":"Todas las demás respuestas son correctas."}},
+ "1y6gqoi":{q:"¿En qué se diferencia la carta de servicios de las simples guías?",o:{"De que incluye sistemas de medición del rendimiento":"En que incluye sistemas de medición del rendimiento","De que es más extensa y se publica en soporte impreso":"En que es más extensa y se publica en soporte impreso","De que solo se dirige al personal y a las unidades internas":"En que solo se dirige al personal y a las unidades internas","De que no incluye compromisos ni derechos de los usuarios":"En que no incluye compromisos ni derechos de los usuarios"}},
+ "7mug9":{q:"Según la Ley 10/2007, ¿quién es la persona natural o jurídica que realiza servicios comerciales y que sirve de enlace entre editores y libreros, para situar y reponer libros en su punto de venta y facilitar su difusión?"},
+ "1rvq0oy":{q:"La Ley 10/2007 dedica a la promoción de los autores y la industria del libro:"},
+ "12x89oq":{q:"La Ley 10/2007 dedica a las bibliotecas:"},
+ "5lkig8":{q:"La Ley 10/2007:"},
+ "geu6nl":{q:"El último plan estratégico de la ISO hasta la fecha es:"},
+ "16fci6n":{q:"El objetivo 3 del último plan estratégico de la ISO es:"},
+ "1hsnn4w":{q:"Según la norma ISO 11620, la fiabilidad es:"},
+ "svxy4s":{q:"La bibliotecnia es:"},
+ "18j8bsx":{q:"¿Cuál de las siguientes funciones no es propia de un Ayudante de biblioteca?"},
+ "v7qrgx":{q:"El desafío 7 del Plan de Fomento de la Lectura «Lectura infinita» trata sobre:"},
+ "1nwwsr":{q:"La regulación del Poder Judicial se desarrolla en:"},
+ "1gn2iou":{q:"¿De cuál de las siguientes normas es el artículo 76, sobre grupos de clasificación profesional del personal funcionario de carrera?"},
+ "uwq7dd":{q:"¿En qué artículo de la Ley 9/2017 aparece el límite del importe de los contratos menores por proveedor?"},
+ "1xi7gxs":{q:"Los requisitos que debe cumplir el usuario para utilizar la sala de lectura incluyen:"},
+ "1ffm9y2":{q:"El programa de Isidoro Gil Leiva que extrae los términos candidatos para la indización incluye un módulo de señalización del texto, horizontalización de frases y oraciones, eliminación de palabras vacías, cómputo de las palabras totales de las fuentes que se llama:"},
+ "19kw3fz":{"q": "¿Cuál es la edición vigente de la norma que define los Sistemas de Gestión de Calidad. Requisitos?", "o": {"ISO 9001:2015.": "ISO 9001:2026."}, "e": "La edición vigente de la ISO 9001 (Sistemas de gestión de la calidad. Requisitos) es la ISO 9001:2026, publicada el 16 de septiembre de 2026, que sustituye a la ISO 9001:2015. La ISO 9000:2015 no es la norma de requisitos, sino la de fundamentos y vocabulario."},
+ "1ff8kvq":{"q": "La norma internacional vigente sobre Información y Documentación. Requisitos para el almacenamiento de archivos y bibliotecas es:", "o": {"La norma UNE 11799 (2015).": "La norma ISO 11799 (2024)."}, "e": "La norma vigente sobre requisitos para el almacenamiento de documentos de archivo y biblioteca es la ISO 11799, en su edición de 2024, que anuló y sustituyó a la de 2015. La EN 16893 trata de la ubicación, construcción y modificación de edificios destinados a colecciones del patrimonio, no de los requisitos de almacenamiento de los documentos."},
+ "ejnzg8":{"o": {"1948.": "1949.", "1949.": "1948."}, "e": "ANABAD (Federación Española de Asociaciones de Archiveros, Bibliotecarios, Arqueólogos, Museólogos y Documentalistas) nació como asociación unitaria en 1949. Los años 1941, 1950 y 1948 no corresponden a su creación."},
+ "5tlt6v":{"o": {"En el Capítulo II.": "En el Capítulo I."}, "e": "El contrato de obras se regula en el Capítulo I del Título II del Libro II de la Ley de Contratos del Sector Público (arts. 231 y ss.). Los demás capítulos regulan otros contratos: concesión de obras, concesión de servicios, suministro y servicios."},
+ "1pi607t":{"o": {"Controlar la polisemia.": "Controlar la homonimia.", "Controlar la homonimia.": "Controlar la polisemia."}, "e": "El calificador, una palabra entre paréntesis que se añade al descriptor, sirve para controlar la homonimia, es decir, distinguir términos que se escriben igual pero tienen significado distinto. No añade contenido al tesauro."},
  "1ganiys":{q:"¿Cuál de los siguientes no es un requisito que deben cumplir los indicadores de rendimiento?"},
  "166szfj":{q:"Según Fuentes Romero, entre las preguntas que hay que plantearse antes de iniciar la evaluación, la de «para quién» se refiere a:"},
  "18melyy":{o:{"Folio BA_L-11": "Folio"}},
@@ -782,7 +803,7 @@ const FIX={
 /* Preguntas cuyas respuestas se refieren a otras ("B y C son correctas", "Ninguna de las anteriores"...): orden fijo, el del examen */
 const FIXORD=new Set(["14w1w8y","19znia9","zuhqe9","lep8le","1i15bc6","1h61i9l"]);
 let _exq=null; const exqOf=i=>{ if(!_exq){_exq=new Map(); EXAMS.forEach(e=>e.items.concat(e.extra).forEach(x=>{ if(!_exq.has(x.i))_exq.set(x.i,x)}))} return _exq.get(i) }; // preguntas de examen oficial: siempre en el orden del examen
-const fixIt=it=>{const f=FIX[it.h]; if(!f)return it; if(f.q)it.q=f.q; if(f.o)it.o=it.o.map(t=>f.o[t]||t); return it};
+const fixIt=it=>{const f=FIX[it.h]; if(!f)return it; if(f.q)it.q=f.q; if(f.o)it.o=it.o.map(t=>f.o[t]||t); if(f.e)it.e=f.e; return it};
 function makeExItem(x,p){const q=B.qs[x.i]; p=Array.isArray(p)?p:x.o.map((_,j)=>j); return fixIt({i:x.i,h:HID[x.i],p,t:q[0],q:x.q,o:p.map(k=>x.o[k]),c:p.indexOf(x.c),e:q[6],a:null,xe:x.eid,xk:x.k})}
 
 let mode=LS.get("mode","tests");
@@ -790,7 +811,7 @@ let quiz=null;           // test en curso
 let cards=null;          // sesión de tarjetas
 let revFilter="all"; const OFFIDX=new Set(), BOOKEX=new Set(); EXAMS.forEach(e=>{const bk=(e.tab||(e.tag==="libro"||e.th?"etd":"of"))!=="of"&&e.tab!=="sup"; if(bk){BOOKEX.add(e.id);return} e.items.concat(e.extra).forEach(x=>OFFIDX.add(x.i))}); const isOff=x=>x.xe!==undefined?!BOOKEX.has(x.xe):OFFIDX.has(x.i); const SUPEX=new Set(), SUPIDX=new Set(), EXIDX=new Set(); EXAMS.forEach(e=>{if(e.tab==="sup"){SUPEX.add(e.id);e.items.concat(e.extra).forEach(x=>SUPIDX.add(x.i))}else if(!BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>EXIDX.add(x.i))}); const isSup=x=>x.xe!==undefined?SUPEX.has(x.xe):SUPIDX.has(x.i), isEx=x=>x.xe!==undefined?(!BOOKEX.has(x.xe)&&!SUPEX.has(x.xe)):EXIDX.has(x.i); /* "De examen" = solo exámenes oficiales y supuestos, no tests de libros */
 const OFFYR=new Map(); EXAMS.forEach(e=>{const tb=e.tab||(e.tag==="libro"||e.th?"etd":"of"), y=e.tag||(e.id.match(/\d{4}/)||[])[0]; const k=(tb==="etd"||tb==="edt26")?"L|"+(tb==="edt26"?"2026":"2023"):"E|"+e.name.split(" ")[0]+"|"+y; e.items.concat(e.extra).forEach(x=>{const l=OFFYR.get(x.i)||[]; if(!l.includes(k))l.push(k); OFFYR.set(x.i,l)})}); const exTh={"Legislación":"--c-leg","Biblioteconomía":"--c-bib","Bibliografía y documentación":"--c-bd","Tecnologías de la información":"--c-tic","Historia del libro y las bibliotecas":"--c-his","Repaso completo":"--c-rep"}, TH_ORD=Object.keys(exTh), exCol=e=>e.th?(exTh[e.th]||"--c-bd"):exVar(e.tag||e.id), exVar=t=>/2026/.test(t)?"--y26":/2025/.test(t)?"--y25":/2024/.test(t)?"--y24":/2023/.test(t)?"--y23":/2022/.test(t)?"--y22":/2021/.test(t)?"--y21":/2019/.test(t)?"--y19":/2018/.test(t)?"--y18":/2016/.test(t)?"--y16":"--yb"; // color por año del examen (--yb: tests de libros)
-const offTag=x=>{if(x.xe!==undefined)return ""; const l=OFFYR.get(x.i); if(!(l&&l.length))return ""; const P=[]; ["Facultativo","Ayudante","Auxiliar"].forEach(cg=>{const ys=[...new Set(l.filter(k=>k.startsWith("E|"+cg+"|")).map(k=>k.split("|")[2]))].sort((p,q)=>q-p); if(ys.length)P.push(`<b style="color:var(--xo)">${cg} ${ys.join(" y ")}</b>`)}); const bs=[...new Set(l.filter(k=>k.startsWith("L|")).map(k=>k.slice(2)))].sort(); if(bs.length)P.push(`<b style="color:var(--yb)">EDT ${bs.join(" y ")}</b>`); return P.length?" · "+P.join(" · "):""};
+const offTag=x=>{if(x.xe!==undefined)return ""; const l=OFFYR.get(x.i); if(!(l&&l.length))return ""; /* solo el examen más reciente en el que aparece (oficial antes que libro) */ const ord={Facultativo:3,Ayudante:2,Auxiliar:1}; const E=l.filter(k=>k.startsWith("E|")).map(k=>{const a=k.split("|");return {cg:a[1],y:+a[2]}}).sort((p,q)=>q.y-p.y||ord[q.cg]-ord[p.cg]); if(E.length)return ` · <b style="color:var(--xo)">${E[0].cg} ${E[0].y}</b>`; const bs=l.filter(k=>k.startsWith("L|")).map(k=>+k.slice(2)).sort((p,q)=>q-p); return bs.length?` · <b style="color:var(--yb)">EDT ${bs[0]}</b>`:""};
 /* ---------- Pódcasts ---------- */
 let podN=0, podRate=1, podAudio=null, podAvail={}, podProbed=false, podSaveAt=0, podDurs=LS.get("podDurs",{});
 let podOpen=new Set();
