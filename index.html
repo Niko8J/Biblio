@@ -767,6 +767,7 @@ let exSel=new Set(), exfavs=new Set();
 const exPool=()=>{const o=[];EXAMS.forEach(e=>{if(exSel.has(e.id))e.items.forEach(x=>o.push(x))});return o};
 /* Correcciones de texto (por hash de la pregunta original, para no perder favoritos ni progreso) */
 const FIX={
+
  "ji88uq":{q:"¿En qué afecta el límite de 15.000 euros por proveedor a las bibliotecas?"},
  "eu82cr":{o:{"Todas las respuestas anteriores son correctas.":"Todas las demás respuestas son correctas."}},
  "1ntr64q":{o:{"La BS 5750, de 1979":"La BS 5750","La BS 7799, de 1995, británica":"La BS 7799"}},
