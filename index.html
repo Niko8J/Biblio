@@ -1935,7 +1935,7 @@ function reloadUI(){
   if(!$("#home").hidden){ renderHome(); refresh() }
   if(mode==="pod"&&!$("#podView").hidden) renderPod();
 }
-function acctUI(){
+function acctUI(){ try{const pd=$("#podDocView"); if(pd&&mode!=="pod")pd.hidden=true; else if(pd)pd.hidden=!isOwner(); if(mode==="pod")renderPod()}catch(e){}
   const a=LS.get("acct",null), b=$("#btnAcct");
   b.classList.toggle("on",!!a); b.title=a?`Sesión iniciada: ${a.email}`:"Iniciar sesión para sincronizar";
   $("#acOut").hidden=!!a; $("#acIn2").hidden=!a;
