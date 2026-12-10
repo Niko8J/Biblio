@@ -294,6 +294,15 @@ dialog.wide{width:min(84vw,460px);max-height:78vh}
 #prList .temas{max-height:none;padding:0 12px 8px}
 .prh,.prc{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
 .prh{position:sticky;top:0;background:var(--surface);z-index:5;padding:8px 0 6px;margin-bottom:8px;font-size:.66rem;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+#prTabs button{padding:7px 0;font-size:.88rem}
+#prNotas{margin-top:10px}#prNotas select{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:.9rem}
+#prNotas svg{display:block;width:100%;height:auto;margin-top:10px;touch-action:manipulation}
+#prNotas .gl{stroke:var(--line);stroke-width:1}#prNotas .g5{stroke:var(--muted);stroke-dasharray:4 3;opacity:.7}#prNotas text{fill:var(--muted);font-size:9px}
+#prNotas circle{cursor:pointer;stroke:var(--surface);stroke-width:1.5}#prNotas circle.ok{fill:var(--ok)}#prNotas circle.ko{fill:var(--bad)}#prNotas circle.sel{stroke:var(--ink);stroke-width:2}
+#prNotas .ninfo{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:.88rem;line-height:1.4;text-align:center}
+#prNotas .nemp{color:var(--muted);text-align:center;padding:24px 8px;font-size:.9rem}
+#dlgProg{height:78vh}
+.prh,.prc{background-image:linear-gradient(to right,transparent calc(25% - .5px),var(--line) calc(25% - .5px),var(--line) calc(25% + .5px),transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line) calc(75% - .5px),var(--line) calc(75% + .5px),transparent calc(75% + .5px))}
 .prr{padding:9px 0 4px;border-bottom:1px solid var(--line)}.prr:last-child{border-bottom:0}
 .prr .pt2{font-size:.86rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}.prr .pt2 b{margin-right:4px}
 .prr input{width:28px;height:28px;justify-self:center;accent-color:var(--ok);margin:0 0 4px}
@@ -668,8 +677,10 @@ html,body,button,input,label,.prow,.card{touch-action:manipulation}
   <button class="dlgi" id="prI" aria-label="Cómo funciona">i</button>
   <h3 style="text-align:center;margin:0 36px 4px">Mi progreso</h3>
   <p class="hint prinfo" id="prInfo" hidden>Marca o desmarca las casillas a mano cuando quieras. «Escuchado» se marca solo al terminar el pódcast del tema y «Examinado» al aprobar un test que incluya todas las preguntas del tema. Si la desmarcas y lo repites, se vuelve a marcar.</p>
+  <nav class="seg" id="prTabs" style="margin-top:8px"><button data-v="c" class="on">Casillas</button><button data-v="n">Notas</button></nav>
   <div id="prSum"></div>
   <div id="prList"></div>
+  <div id="prNotas" hidden></div>
 </div></dialog>
 <dialog id="dlgChg" class="wide"><div class="dlg">
   <button class="dlgx" id="chgX" aria-label="Cerrar">✕</button>
@@ -767,6 +778,7 @@ let exSel=new Set(), exfavs=new Set();
 const exPool=()=>{const o=[];EXAMS.forEach(e=>{if(exSel.has(e.id))e.items.forEach(x=>o.push(x))});return o};
 /* Correcciones de texto (por hash de la pregunta original, para no perder favoritos ni progreso) */
 const FIX={
+"1syr8g9":{q:"La sala de uso restringido de una biblioteca donde se vigila constantemente la humedad, la temperatura, la ventilación, la iluminación y cuyos fondos necesitan de un intermediario para su consulta se denomina:"},
 "y50kok":{q:"En la programación de la construcción de un equipamiento bibliotecario, ¿qué permiten reflejar los ratios y estándares?"},
 "d35u4d":{o:{"Alla planificación y construcción de nuevas bibliotecas":"A la planificación y construcción de nuevas bibliotecas","Alas estadísticas internacionales para bibliotecas":"A las estadísticas internacionales para bibliotecas","Alos indicadores de rendimiento":"A los indicadores de rendimiento"}},
 "1h7vg5a":{o:{"Alos seis meses.":"A los seis meses.","Alos nueve meses.":"A los nueve meses."}},
@@ -1989,8 +2001,41 @@ $("#prList").addEventListener("change",e=>{
   const c=e.target.closest("input[data-i]"); if(!c)return; const r=c.closest(".prr"), n=r.dataset.n, p=U.get("prog",{}), a=p[n]||[0,0,0,0];
   a[+c.dataset.i]=c.checked?1:0; p[n]=a; U.set("prog",p); r.classList.toggle("all",a.every(Boolean)); prSum(); const bl=r.closest(".block"), ts=bl.querySelectorAll(".prr"); bl.querySelector(".prm").textContent=[...ts].filter(x=>x.classList.contains("all")).length+"/"+ts.length;
 });
+
+/* Notas: evolución */
+const fmtD=d=>{const x=new Date(d);return String(x.getDate()).padStart(2,"0")+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+x.getFullYear()};
+function prNData(){
+  const tst=U.get("tests",[]), out={gen:[],of:[],sup:[],lib:[],t:{}};
+  getHist("hist").forEach(h=>{
+    let tt=h.tt; if(!tt){const t=tst.find(t=>t.d===h.d); if(t) tt=temaList(t.items.map(r=>{const i=IDX.get(r[0]);return i===undefined?null:B.qs[i][0]}).filter(v=>v!==null))}
+    if(!tt||!tt.length)return; const r={d:h.d,n:h.n,nota:h.nota,h:h.h,w:h.w,b:h.b};
+    if(tt.length===1)(out.t[tt[0]]=out.t[tt[0]]||[]).push(r); else out.gen.push(r)});
+  getHist("exhist").forEach(h=>{const r={d:h.d,n:h.n,nota:h.nota,h:h.h,w:h.w,b:h.b}; (BOOKEX.has(h.id)?out.lib:SUPEX.has(h.id)?out.sup:out.of).push(r)});
+  return out}
+let prNSel="gen";
+function prNRender(){
+  const D=prNData(), host=$("#prNotas"), T=PR_T().filter(t=>(D.t[t.n]||[]).length);
+  const gl=[["gen","General (varios temas)",D.gen],["of","Exámenes oficiales",D.of],["sup","Supuestos",D.sup],["lib","Exámenes de libros",D.lib]];
+  const opt=(v,l,a)=>`<option value="${v}"${v===prNSel?" selected":""}>${esc(l)} · ${a.length}</option>`;
+  host.innerHTML=`<select id="nSel"><optgroup label="Generales">${gl.map(g=>opt(g[0],g[1],g[2])).join("")}</optgroup>${T.length?`<optgroup label="Por tema">${T.map(t=>opt("t"+t.n,"Tema "+t.n+" · "+shortT(t),D.t[t.n])).join("")}</optgroup>`:""}</select><div id="nChart"></div>`;
+  $("#nSel").onchange=e=>{prNSel=e.target.value;prNChart(D)}; prNChart(D)}
+function prNChart(D){
+  const a=(prNSel[0]==="t"?D.t[+prNSel.slice(1)]:D[prNSel])||[], host=$("#nChart");
+  if(!a.length){host.innerHTML='<div class="nemp">Aún no hay tests hechos en esta categoría.</div>';return}
+  const pts=a.slice().sort((x,y)=>x.d-y.d), W=340,H=210,L=26,R=12,Tp=12,Bt=28, x0=pts[0].d, x1=pts[pts.length-1].d, sp=x1-x0;
+  const X=d=>sp?L+(d-x0)/sp*(W-L-R-16)+8:(L+W-R)/2, Y=v=>Tp+(10-v)/10*(H-Tp-Bt);
+  let g=""; for(let v=0;v<=10;v+=2)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  g+=`<line class="gl g5" x1="${L}" x2="${W-R}" y1="${Y(5)}" y2="${Y(5)}"/>`;
+  const ticks=sp?[0,.5,1].map(f=>x0+sp*f):[x0]; g+=ticks.map((d,i)=>`<text x="${X(d)}" y="${H-10}" text-anchor="${sp?(i===0?"start":i===2?"end":"middle"):"middle"}">${fmtD(d)}</text>`).join("");
+  const rad=n=>Math.max(4,Math.min(10,3+Math.sqrt(n)*.7));
+  g+=pts.map((p,i)=>`<circle data-i="${i}" class="${p.nota>=5?"ok":"ko"}" cx="${X(p.d)}" cy="${Y(Math.min(10,p.nota))}" r="${rad(p.n)}"/>`).join("");
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de notas">${g}</svg><div class="ninfo" id="nInfo"></div><p class="hint" style="text-align:center;margin:6px 0 0;font-size:.78rem">El tamaño del punto crece con el número de preguntas. Toca un punto para ver el detalle.</p>`;
+  const show=i=>{const p=pts[i]; $$("#nChart circle").forEach(c=>c.classList.toggle("sel",+c.dataset.i===i)); $("#nInfo").innerHTML=`<b>${fmtD(p.d)}</b> · ${p.n} preguntas<br>Nota <b>${p.nota.toFixed(2).replace(".",",")}</b> · ${p.h} aciertos, ${p.w} fallos, ${p.b} en blanco`};
+  $$("#nChart circle").forEach(c=>c.onclick=()=>show(+c.dataset.i)); show(pts.length-1)}
+function prView(v){ $$("#prTabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); $("#prSum").hidden=$("#prList").hidden=v!=="c"; $("#prNotas").hidden=v!=="n"; if(v==="n")prNRender(); $("#dlgProg").scrollTop=0 }
+$("#prTabs").onclick=e=>{const b=e.target.closest("button"); if(b)prView(b.dataset.v)};
 $("#prI").onclick=()=>{$("#prInfo").hidden=!$("#prInfo").hidden};
-$("#acProg").onclick=()=>{ $("#dlgAcct").close(); prBackfill(); $("#prInfo").hidden=true; prRender(); $("#dlgProg").showModal(); $("#dlgProg").scrollTop=0 };
+$("#acProg").onclick=()=>{ $("#dlgAcct").close(); prBackfill(); $("#prInfo").hidden=true; prRender(); prView("c"); $("#dlgProg").showModal(); $("#dlgProg").scrollTop=0 };
 const POD_CHG=[[4, "CGPJ en funciones; juzgados unipersonales", "CGPJ renovado en septiembre de 2024; Tribunales de Instancia (LO 1/2025), implantados a lo largo de 2025"], [9, "705 eurodiputados", "720 eurodiputados desde la legislatura 2024-2029"], [10, "Reserva de discapacidad del 7 %", "10 % (2 % para discapacidad intelectual); RDL 6/2023: evaluación del desempeño obligatoria, carrera horizontal, oferta de empleo público en 2 años (antes 3), directivos públicos"], [14, "PGE 2023 vigentes", "PGE de 2023 prorrogados desde 2024; prorrogados también para 2026 (acuerdo del 23 de diciembre de 2025)"], [20, "Directiva 2019/790 sin transposición", "RDL 24/2021 transpone las Directivas 2019/789 y 2019/790: minería de textos y datos, conservación del patrimonio cultural, obras fuera del circuito comercial"], [21, "Mecenazgo: 150 € al 80 %, resto 35 %", "Desde 2024 (RDL 6/2023): 250 € al 80 %, resto 40 %, 45 % con recurrencia (donar a la misma entidad durante 3 años, antes 4)"], [23, "ENS: RD 3/2010", "ENS: RD 311/2022; eIDAS 2 y Cartera Europea de Identidad Digital"], [24, "IV Plan de Gobierno Abierto", "V Plan de Gobierno Abierto 2025-2029 (octubre de 2025)"], [26, "Ministerio de Cultura y Deporte y su estructura", "Ministerio de Cultura (el deporte pasa a Educación, FP y Deportes); estructura según RD 323/2024; Dirección General del Libro, del Cómic y de la Lectura"], ["30 y 31", "ISO 11620:2014", "ISO 11620:2023"], [32, "ISO 9001:2015; ISO 9000:2005 (error del apunte)", "ISO 9001:2026, publicada el 16 de septiembre de 2026 (3 años para migrar); es ISO 9000:2015"], [33, "III Plan Estratégico de REBIUN 2020", "IV Plan 2020-2023 y, hoy, V Plan Estratégico de REBIUN 2024-2027"], [49, "Manifiesto de la Biblioteca Pública de 1994", "Nuevo Manifiesto IFLA-UNESCO de 2022, vinculado a los ODS"], [50, "Ley Orgánica 6/2001 de Universidades; plan de REBIUN 2020-2023", "LO 2/2023 del Sistema Universitario (LOSU); V Plan de REBIUN 2024-2027"], [52, "Plan estratégico 2021-2025 (Biblioteca Nacional)", "Plan Estratégico 2026-2028, aprobado por el Real Patronato el 18 de junio de 2026"], [53, "Madroño IV Plan 2021-2025; CENL y LIBER 2018-2022", "Madroño 2030 (V Plan 2026-2030); CENL 2023-2027; LIBER 2023-2027"], [55, "WCAG 2.1", "WCAG 2.2 (octubre de 2023); Ley 11/2023 de accesibilidad aplicable desde el 28 de junio de 2025"], [59, "ISO 690:2010; ISO 3297:2020", "ISO 690:2021; ISO 3297:2022"], [69, "ISO 30300:2011", "ISO 30300:2020 (requisitos en ISO 30301:2019)"], [78, "WCAG 2.1", "WCAG 2.2; ISO/IEC 40500:2025 sustituye a la de 2012"], [100, "Barómetro de Hábitos de Lectura anterior", "Barómetro 2025 (enero de 2026): lee por ocio el 66,2 % (65,5 % en 2024)"]];
 $("#chgOpen").onclick=()=>{ $("#chgList").innerHTML=POD_CHG.map(r=>`<div class="chg"><b class="t">Tema ${r[0]}</b><div class="a">Antes: ${esc(r[1])}</div><div><span class="n">Ahora:</span> ${esc(r[2])}</div></div>`).join(""); const d=$("#dlgChg"); if(!d.open)d.show(); d.scrollTop=0 };
 $("#chgX").onclick=()=>$("#dlgChg").close();
