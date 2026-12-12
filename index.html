@@ -1271,7 +1271,11 @@ function renderGlos(){
     let o="",on=false; for(let i=0;i<x.length;i++){ if(m[i]&&!on){o+='<mark class="hl">';on=true} if(!m[i]&&on){o+="</mark>";on=false} o+=esc(x[i]) } return o+(on?"</mark>":"") } }
   const GF=new Set(U.get("glFav",[])); const onlyF=!!window._glF; $("#glFavBtn").classList.toggle("on",onlyF);
   const R=G.filter(r=>{if(onlyF&&!GF.has(r[0]))return false; const t=nf(r[0]+" "+r[1]+" "+(r[2]||"")).replace(/\s+/g," "); return words.every(w=>t.includes(w))});
-  if(words.length) R.sort((a,b)=>(nf(b[0]).includes(words[0])?1:0)-(nf(a[0]).includes(words[0])?1:0));
+  if(words.length){ const qn=words.join(" "), wr=new RegExp("(^|[^a-z0-9])"+qn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)");
+    const sc=r=>{ const t=nf(r[0]).replace(/\s+/g," ").trim(), al=(r[2]||"").split(";").map(x=>nf(x).replace(/\s+/g," ").trim());
+      if(t===qn)return 0; if(al.includes(qn))return 1; if(wr.test(t))return t.startsWith(qn)?2:3; if(t.startsWith(qn))return 4; if(t.includes(qn))return 5;
+      if(al.some(x=>wr.test(x)))return 6; if(wr.test(nf(r[1])))return 7; return 8 };
+    const K=new Map(R.map(r=>[r,sc(r)])); R.sort((a,b)=>K.get(a)-K.get(b)) }
   $("#glCount").textContent=(words.length||onlyF)?`${R.length} resultado${R.length===1?"":"s"}`:`${G.length} términos`;
   let h="",last="";
   R.slice(0,words.length?400:2000).forEach(r=>{ const L=words.length?"":(nf(r[0])[0]||"#").toUpperCase(); if(L!==last){last=L; if(L)h+=`<div class="glL">${/[A-Z]/.test(L)?L:"#"}</div>`}
