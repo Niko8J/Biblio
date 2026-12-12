@@ -738,7 +738,8 @@ const U={get(k,d){return cur?LS.get(`u:${cur}:${k}`,d):d},set(k,v){if(cur){LS.se
 /* ---------- Datos ---------- */
 const TSHORT={22:"Políticas de igualdad",27:"Gestión de recursos humanos y liderazgo",28:"Gestión presupuestaria y contratos",29:"Procesos, calidad y planificación estratégica",12:"La Ley 39/2015 del Procedimiento Administrativo Común",16:"Estructura y competencias en bibliotecas de las Administraciones Públicas",24:"La Ley 19/2013 de Transparencia y Buen Gobierno",71:"OPAC, herramientas de descubrimiento y portales bibliotecarios",61:"Fuentes de información de publicaciones periódicas y oficiales"};
 const EPT=["El debate del precio fijo del libro","Quién manda en las bibliotecas españolas","¿Protección o acceso en la Biblioteca Nacional?","El dilema del depósito legal español","Derechos de autor en bibliotecas públicas","La trampa del Código de Legislación Bibliotecaria","Transparencia frente a secretos oficiales"];
-const PODT=(()=>{const o=[];B.temas.filter(t=>t.n<=100).forEach(t=>{o.push(t.n===28?{...t,lbl:"28.1"}:t);
+const PODT=(()=>{const o=[];B.temas.filter(t=>t.n<=100).forEach(t=>{o.push(t.n===28?{...t,lbl:"28.1"}:t.n===36?{...t,lbl:"36.1",t:"Almacenamiento y organización de las colecciones",f:"Tema_36.1"}:t);
+  if(t.n===36)o.push({n:36.2,t:"Conservación preventiva y restauración de fondos",b:t.b,lbl:"36.2",f:"Tema_36.2"});
   if(t.n===28)o.push({n:28.2,t:"La importancia de los presupuestos en las bibliotecas",b:t.b,lbl:"28.2",f:"Tema_28.2"});
   if(t.n===26)for(let k=1;k<=7;k++)o.push({n:1000+k,t:EPT[k-1],b:t.b,lbl:"Ext"+k,f:"Extra_"+k})});
   return o})();
@@ -869,7 +870,9 @@ function podPos(){return U.get("podpos",{})}
 function podHeard(){return new Set(U.get("podheard",[]))}
 function progMark(n,i){ const p=U.get("prog",{}), a=p[n]||[0,0,0,0]; if(a[i])return; a[i]=1; p[n]=a; U.set("prog",p) }
 let podMarked=null;
-function podAutoMark(){ if(!podN||podMarked===podN)return; podMarked=podN; const t=Math.floor(podN); if(t===podN&&t<=100||podN===28.1||podN===28) progMark(podN===28.1?28:t,2) }
+function podAutoMark(){ if(!podN||podMarked===podN)return; podMarked=podN; const t=Math.floor(podN), G={28:[28,28.2],36:[36,36.2]};
+  if(G[t]){ const h=podHeard(); if(G[t].every(x=>h.has(x)||(x===28&&h.has(28.1)))) progMark(t,2); return }
+  if(t===podN&&t<=100) progMark(t,2) }
 function podSave(force){
   if(!podN||!podAudio||!podAudio.duration)return;
   const now=Date.now(); if(!force&&now-podSaveAt<4000)return; podSaveAt=now;
