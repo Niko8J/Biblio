@@ -899,7 +899,7 @@ function renderPod0(){
   host.innerHTML=""; const host2=$("#podFavList"); host2.innerHTML=""; const host3=$("#podDlList"); host3.innerHTML="";
   const row=t=>{
     const na=podAvail[t.n]===false&&!podDlSet.has(t.n), now=podN===t.n, hd=heard.has(t.n);
-    const st=na?"No disponible":now?(podAudio&&!podAudio.paused?"Escuchando":"Sin terminar"):hd?"Escuchado":pos[t.n]?podFmt(pos[t.n]):"";
+    const st=na?"No disponible":now?podFmt((podAudio&&podAudio.currentTime)||pos[t.n]||0):hd?"Escuchado":pos[t.n]?podFmt(pos[t.n]):"";
     return `<div class="prow${na?" na":""}${now?" now":""}${hd?" heard":""}" data-n="${t.n}"><button class="pf${pf.has(t.n)?" on":""}" data-fav="${t.n}" aria-label="Favorito">${pf.has(t.n)?"★":"☆"}</button><span class="pn"><span>${t.lbl||t.n}</span><small>${podDurs[t.n]?podFmt(podDurs[t.n]):""}</small></span><span class="pt">${podStar(t.n)}${esc(podName(t))}</span><span class="pr"><span class="ps">${st}</span><button class="pdl${podDlSet.has(t.n)&&!podDlCtl[t.n]?" has":""}${podDlCtl[t.n]?" busy":""}" data-dl="${t.n}">${podDlLabel(t.n)}</button></span><span class="pi">${now&&podAudio&&!podAudio.paused?"❚❚":"▶"}</span></div>`};
   const mk=(i,name,meta,ts,col,H,emp)=>{
     const el=document.createElement("div"); el.className="card block"+(podOpen.has(i)?" open":""); el.dataset.i=i; el.style.setProperty("--bc",col); if(H)el.style.borderLeft="0";
@@ -938,6 +938,7 @@ function podEnsure(){
     const d=podAudio.duration||0;
     if(d&&podAudio.currentTime<d*0.9)podMarked=null;
     if(d){ $("#podSeek").value=Math.round(podAudio.currentTime/d*1000); $("#podCur").textContent=podFmt(podAudio.currentTime); $("#podDur").textContent="-"+podFmt(d-podAudio.currentTime) }
+    document.querySelectorAll(".prow.now .ps").forEach(e=>{e.textContent=podFmt(podAudio.currentTime)});
     podSave(false);
   });
   podAudio.addEventListener("loadedmetadata",()=>{$("#podDur").textContent="-"+podFmt(podAudio.duration-podAudio.currentTime); if(podN&&podAudio.duration){podDurs[podN]=Math.round(podAudio.duration);LS.set("podDurs",podDurs)}});
