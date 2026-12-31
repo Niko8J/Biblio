@@ -390,6 +390,8 @@ html,body,button,input,label,.prow,.card{touch-action:manipulation}
 .ocur{text-align:center;font-weight:700;color:var(--accent);margin:2px 0 6px}
 .okeep{display:flex;gap:8px;align-items:center;padding:7px 4px;font-size:.9rem}.okeep input{width:20px;height:20px}
 .ohint{font-size:.8rem;color:var(--muted);margin:6px 2px}
+.ordsw[hidden]{display:none}.ordsw{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;font-size:.95rem;font-weight:600;cursor:pointer;user-select:none}.ordsw input{position:absolute;opacity:0;width:0;height:0}.ordsw i{position:relative;width:46px;height:26px;border-radius:13px;background:var(--line);transition:background .2s;flex:none}.ordsw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}.ordsw input:checked+i{background:var(--ok)}.ordsw input:checked+i::after{transform:translateX(20px)}.ordsw input:focus-visible+i{outline:2px solid var(--ok);outline-offset:2px}
+.thead{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--muted,#667);margin:14px 4px 6px}
 </style>
 </head>
 <body>
@@ -607,6 +609,7 @@ html,body,button,input,label,.prow,.card{touch-action:manipulation}
     </div>
     <p class="formula" id="rFormula"></p>
   </section>
+  <label class="ordsw"><span>Ordenar por temas</span><input type="checkbox" id="rOrd" role="switch"><i aria-hidden="true"></i></label>
   <div id="rBar">
   <div class="tabs" id="rTabs">
     <button class="tab on" data-f="all">Todas</button>
@@ -825,7 +828,7 @@ function makeExItem(x,p){const q=B.qs[x.i]; p=Array.isArray(p)?p:x.o.map((_,j)=>
 let mode=LS.get("mode","tests");
 let quiz=null;           // test en curso
 let cards=null;          // sesión de tarjetas
-let revFilter="all", revSt="all"; const OFFIDX=new Set(), BOOKEX=new Set(); EXAMS.forEach(e=>{const bk=(e.tab||(e.tag==="libro"||e.th?"etd":"of"))!=="of"&&e.tab!=="sup"; if(bk){BOOKEX.add(e.id);return} e.items.concat(e.extra).forEach(x=>OFFIDX.add(x.i))}); const isOff=x=>x.xe!==undefined?!BOOKEX.has(x.xe):OFFIDX.has(x.i); const SUPEX=new Set(), SUPIDX=new Set(), EXIDX=new Set(), BKIDX=new Set(); EXAMS.forEach(e=>{if(BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>BKIDX.add(x.i))}); const isEdt=x=>x.xe!==undefined?BOOKEX.has(x.xe):BKIDX.has(x.i); EXAMS.forEach(e=>{if(e.tab==="sup"){SUPEX.add(e.id);e.items.concat(e.extra).forEach(x=>SUPIDX.add(x.i))}else if(!BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>EXIDX.add(x.i))}); const isSup=x=>x.xe!==undefined?SUPEX.has(x.xe):SUPIDX.has(x.i), isEx=x=>x.xe!==undefined?(!BOOKEX.has(x.xe)&&!SUPEX.has(x.xe)):EXIDX.has(x.i); /* "De examen" = solo exámenes oficiales y supuestos, no tests de libros */
+let revFilter="all", revSt="all", revOrd="def"; const OFFIDX=new Set(), BOOKEX=new Set(); EXAMS.forEach(e=>{const bk=(e.tab||(e.tag==="libro"||e.th?"etd":"of"))!=="of"&&e.tab!=="sup"; if(bk){BOOKEX.add(e.id);return} e.items.concat(e.extra).forEach(x=>OFFIDX.add(x.i))}); const isOff=x=>x.xe!==undefined?!BOOKEX.has(x.xe):OFFIDX.has(x.i); const SUPEX=new Set(), SUPIDX=new Set(), EXIDX=new Set(), BKIDX=new Set(); EXAMS.forEach(e=>{if(BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>BKIDX.add(x.i))}); const isEdt=x=>x.xe!==undefined?BOOKEX.has(x.xe):BKIDX.has(x.i); EXAMS.forEach(e=>{if(e.tab==="sup"){SUPEX.add(e.id);e.items.concat(e.extra).forEach(x=>SUPIDX.add(x.i))}else if(!BOOKEX.has(e.id))e.items.concat(e.extra).forEach(x=>EXIDX.add(x.i))}); const isSup=x=>x.xe!==undefined?SUPEX.has(x.xe):SUPIDX.has(x.i), isEx=x=>x.xe!==undefined?(!BOOKEX.has(x.xe)&&!SUPEX.has(x.xe)):EXIDX.has(x.i); /* "De examen" = solo exámenes oficiales y supuestos, no tests de libros */
 const OFFYR=new Map(); EXAMS.forEach(e=>{const tb=e.tab||(e.tag==="libro"||e.th?"etd":"of"), y=e.tag||(e.id.match(/\d{4}/)||[])[0]; const k=(tb==="etd"||tb==="edt26")?"L|"+(tb==="edt26"?"2026":"2023"):"E|"+e.name.split(" ")[0]+"|"+y; e.items.concat(e.extra).forEach(x=>{const l=OFFYR.get(x.i)||[]; if(!l.includes(k))l.push(k); OFFYR.set(x.i,l)})}); const exTh={"Legislación":"--c-leg","Biblioteconomía":"--c-bib","Bibliografía y documentación":"--c-bd","Tecnologías de la información":"--c-tic","Historia del libro y las bibliotecas":"--c-his","Repaso completo":"--c-rep"}, TH_ORD=Object.keys(exTh), exCol=e=>e.th?(exTh[e.th]||"--c-bd"):exVar(e.tag||e.id), exVar=t=>/2026/.test(t)?"--y26":/2025/.test(t)?"--y25":/2024/.test(t)?"--y24":/2023/.test(t)?"--y23":/2022/.test(t)?"--y22":/2021/.test(t)?"--y21":/2019/.test(t)?"--y19":/2018/.test(t)?"--y18":/2016/.test(t)?"--y16":"--yb"; // color por año del examen (--yb: tests de libros)
 const offTag=x=>{if(x.xe!==undefined)return ""; const l=OFFYR.get(x.i); if(!(l&&l.length))return ""; /* solo el examen más reciente en el que aparece (oficial antes que libro) */ const ord={Facultativo:3,Ayudante:2,Auxiliar:1}; const E=l.filter(k=>k.startsWith("E|")).map(k=>{const a=k.split("|");return {cg:a[1],y:+a[2]}}).sort((p,q)=>q.y-p.y||ord[q.cg]-ord[p.cg]); if(E.length)return ` · <b style="color:var(--xo)">${E[0].cg} ${E[0].y}</b>`; const bs=l.filter(k=>k.startsWith("L|")).map(k=>+k.slice(2)).sort((p,q)=>q-p); return bs.length?` · <b style="color:var(--yb)">EDT ${bs[0]}</b>`:""};
 /* ---------- Pódcasts ---------- */
@@ -899,7 +902,7 @@ function renderPod0(){
   host.innerHTML=""; const host2=$("#podFavList"); host2.innerHTML=""; const host3=$("#podDlList"); host3.innerHTML="";
   const row=t=>{
     const na=podAvail[t.n]===false&&!podDlSet.has(t.n), now=podN===t.n, hd=heard.has(t.n);
-    const st=na?"No disponible":now?podFmt((podAudio&&podAudio.currentTime)||pos[t.n]||0):hd?"Escuchado":pos[t.n]?podFmt(pos[t.n]):"";
+    const st=na?"No disponible":now?(podAudio&&!podAudio.paused?"Escuchando":"Sin terminar"):hd?"Escuchado":pos[t.n]?podFmt(pos[t.n]):"";
     return `<div class="prow${na?" na":""}${now?" now":""}${hd?" heard":""}" data-n="${t.n}"><button class="pf${pf.has(t.n)?" on":""}" data-fav="${t.n}" aria-label="Favorito">${pf.has(t.n)?"★":"☆"}</button><span class="pn"><span>${t.lbl||t.n}</span><small>${podDurs[t.n]?podFmt(podDurs[t.n]):""}</small></span><span class="pt">${podStar(t.n)}${esc(podName(t))}</span><span class="pr"><span class="ps">${st}</span><button class="pdl${podDlSet.has(t.n)&&!podDlCtl[t.n]?" has":""}${podDlCtl[t.n]?" busy":""}" data-dl="${t.n}">${podDlLabel(t.n)}</button></span><span class="pi">${now&&podAudio&&!podAudio.paused?"❚❚":"▶"}</span></div>`};
   const mk=(i,name,meta,ts,col,H,emp)=>{
     const el=document.createElement("div"); el.className="card block"+(podOpen.has(i)?" open":""); el.dataset.i=i; el.style.setProperty("--bc",col); if(H)el.style.borderLeft="0";
@@ -938,7 +941,6 @@ function podEnsure(){
     const d=podAudio.duration||0;
     if(d&&podAudio.currentTime<d*0.9)podMarked=null;
     if(d){ $("#podSeek").value=Math.round(podAudio.currentTime/d*1000); $("#podCur").textContent=podFmt(podAudio.currentTime); $("#podDur").textContent="-"+podFmt(d-podAudio.currentTime) }
-    document.querySelectorAll(".prow.now .ps").forEach(e=>{e.textContent=podFmt(podAudio.currentTime)});
     podSave(false);
   });
   podAudio.addEventListener("loadedmetadata",()=>{$("#podDur").textContent="-"+podFmt(podAudio.duration-podAudio.currentTime); if(podN&&podAudio.duration){podDurs[podN]=Math.round(podAudio.duration);LS.set("podDurs",podDurs)}});
@@ -1581,7 +1583,7 @@ function finish(){
   showResult(s);
 }
 function showResult(s){
-  show("result"); revFilter="all"; revSt="all"; $$("#rBar .tab").forEach(t=>t.classList.toggle("on",t.dataset.f==="all"));
+  show("result"); revFilter="all"; revSt="all"; revOrd="def"; $("#rOrd").checked=false; $$("#rBar .tab").forEach(t=>t.classList.toggle("on",t.dataset.f==="all"));
   $("#rInfo").textContent=`${s.total} preguntas · ${quiz.ex?nTemas()+" "+(nTemas()===1?"examen":"exámenes"):temaTxt(temaList(quiz.items.map(x=>x.t)),nTemas())} · ⏱ ${fmtT(quiz.el||0)}`;
   $("#rOk").textContent=s.h; $("#rBad").textContent=s.w; $("#rBlank").textContent=s.b;
   $("#rNota").textContent=fmt(s.nota);
@@ -1598,20 +1600,24 @@ function renderReview(){
   const fs={all:()=>true,exam:isEx,sup:isSup,edt:isEdt};
   const fl={all:()=>true,ok:x=>st(x)==="ok",bad:x=>st(x)==="bad",blank:x=>st(x)==="blank"};
   const LB={all:"Todas",ok:"Acertadas",bad:"Falladas",blank:"En blanco",exam:"Exámenes",sup:"Supuestos",edt:"EDT"};
-  $$("#rTabs .tab").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fs[k](x)).length;b.innerHTML=`${LB[k]}<b>${n}</b>`;b.classList.toggle("dis",n===0&&k!==revFilter)});
+  $$("#rTabs .tab[data-f]").forEach(b=>{const k=b.dataset.f,n=items.filter(({x})=>fs[k](x)).length;b.innerHTML=`${LB[k]}<b>${n}</b>`;b.classList.toggle("dis",n===0&&k!==revFilter)});
   const bySrc=items.filter(({x})=>fs[revFilter](x));
   $$("#rTabs2 .tab").forEach(b=>{const k=b.dataset.f,n=bySrc.filter(({x})=>fl[k](x)).length;b.innerHTML=`${LB[k]}<b>${n}</b>`;b.classList.toggle("dis",n===0&&k!==revSt)});
-  const f=bySrc.filter(({x})=>fl[revSt](x));
+  $("#rOrd").checked=revOrd==="tema"; document.querySelector(".ordsw").hidden=new Set(quiz.items.map(x=>x.t)).size<2;
+  let f=bySrc.filter(({x})=>fl[revSt](x));
+  if(revOrd==="tema") f=f.slice().sort((a,b)=>(a.x.t-b.x.t)||(a.i-b.i));
   if(!f.length){host.innerHTML=`<p class="empty">No hay preguntas en esta categoría.</p>`;return}
   const lab={ok:"Acertada",bad:"Fallada",blank:"En blanco"}, col={ok:"var(--ok)",bad:"var(--bad)",blank:"var(--blank)"};
+  let lastT=null; const cnt={}; f.forEach(({x})=>cnt[x.t]=(cnt[x.t]||0)+1);
   host.innerHTML=f.map(({x,i})=>{const s=st(x);
-    return `<article class="card rev" style="--st:${col[s]}"><div class="tag">${lab[s]} <span>· <span class="pl">Pregunta</span><span class="ps">Preg.</span> ${i+1} · ${x.t>100?"Extra":"Tema "+x.t}${offTag(x)}</span><button class="star ${curFavs().has(hOf(x))?"on":""}" data-h="${hOf(x)}" aria-label="Favorita">${starTxt(curFavs().has(hOf(x)))}</button></div>
+    const hd=(revOrd==="tema"&&x.t!==lastT)?`<h3 class="thead"><span>${x.t>100?"Extra":"Tema "+x.t}</span><span>${cnt[x.t]} ${cnt[x.t]===1?"pregunta":"preguntas"}</span></h3>`:""; lastT=x.t;
+    return hd+`<article class="card rev" style="--st:${col[s]}"><div class="tag">${lab[s]} <span>· <span class="pl">Pregunta</span><span class="ps">Preg.</span> ${i+1} · ${x.t>100?"Extra":"Tema "+x.t}${offTag(x)}</span><button class="star ${curFavs().has(hOf(x))?"on":""}" data-h="${hOf(x)}" aria-label="Favorita">${starTxt(curFavs().has(hOf(x)))}</button></div>
     <p class="qtext">${esc(x.q)}</p><div class="opts">${x.o.map((t,k)=>`<div class="opt ${k===x.c?"ok":k===x.a?"bad":""}"><span class="l">${L[k]}</span><span class="x">${esc(t)}${k===x.a&&k!==x.c?" <small>(tu respuesta)</small>":""}</span></div>`).join("")}</div>
     <div class="expl"><b>Explicación.</b> ${esc(x.e)}</div></article>`}).join("");
 }
 $("#rList").addEventListener("click",e=>{const b=e.target.closest(".star");if(!b)return;const on=toggleFav(b.dataset.h);setStar(b,on);refresh()});
-const rClick=(sel,set)=>$(sel).addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b||b.classList.contains("dis")||b.classList.contains("on"))return;set(b.dataset.f);$$(sel+" .tab").forEach(t=>t.classList.toggle("on",t===b));renderReview();{const t=$("#rBar"),y=$("#rList").getBoundingClientRect().top+window.scrollY-t.offsetHeight-4;if(window.scrollY>y)window.scrollTo({top:y,behavior:"smooth"})}});
-rClick("#rTabs",v=>revFilter=v);rClick("#rTabs2",v=>revSt=v);
+const rClick=(sel,set)=>$(sel).addEventListener("click",e=>{const b=e.target.closest(".tab[data-f]");if(!b||b.classList.contains("dis")||b.classList.contains("on"))return;set(b.dataset.f);$$(sel+" .tab[data-f]").forEach(t=>t.classList.toggle("on",t===b));renderReview();{const t=$("#rBar"),y=$("#rList").getBoundingClientRect().top+window.scrollY-t.offsetHeight-4;if(window.scrollY>y)window.scrollTo({top:y,behavior:"smooth"})}});
+rClick("#rTabs",v=>revFilter=v);rClick("#rTabs2",v=>revSt=v);$("#rOrd").onchange=e=>{revOrd=e.target.checked?"tema":"def";renderReview();{const t=$("#rBar"),y=$("#rList").getBoundingClientRect().top+window.scrollY-t.offsetHeight-4;if(window.scrollY>y)window.scrollTo({top:y,behavior:"smooth"})}};
 $("#btnNew").onclick=goHome;
 $("#btnRetry").onclick=()=>{
   const ex=!!quiz.ex, exid=quiz.exid, inst=quiz.instant;
